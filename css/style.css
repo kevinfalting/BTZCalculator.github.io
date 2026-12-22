@@ -134,6 +134,11 @@ label:first-child {
 }
 
 input[type="date"] {
+  /* iOS Safari's native date chrome can add width outside the CSS box. */
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
   width: 100%;
   max-width: 100%;
   margin-top: 0.4rem;
