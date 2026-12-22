@@ -27,14 +27,49 @@ function calculate() {
   btzBoardDate.innerHTML = formatMonthYear(result.boardDate);
 }
 
-document.addEventListener('DOMContentLoaded', function () {
-  // Default both inputs to one year ago, like the original site.
-  const oneYearAgo = toISODate(addMonths(new Date(), -12));
-  document.getElementById('enlistmentDate').value = oneYearAgo;
-  document.getElementById('a1cDate').value = oneYearAgo;
+// Remember only the two single-airman input values, never roster data.
+const BTZ_DATES_KEY = 'btz.dates';
 
-  document.getElementById('enlistmentDate').addEventListener('change', calculate);
-  document.getElementById('a1cDate').addEventListener('change', calculate);
+function readSavedDates(defaultDate) {
+  const fallback = { enlistmentDate: defaultDate, a1cDate: defaultDate };
+  try {
+    const saved = JSON.parse(localStorage.getItem(BTZ_DATES_KEY));
+    if (!saved || typeof saved !== 'object') return fallback;
+    for (const key of Object.keys(fallback)) {
+      const value = saved[key];
+      // Preserve an intentionally cleared field; reject corrupt stored dates.
+      if (typeof value === 'string' && (value === '' || parseLocalDate(value))) {
+        fallback[key] = value;
+      }
+    }
+  } catch (e) {
+    // Storage may be disabled, inaccessible, or contain malformed JSON.
+  }
+  return fallback;
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  const oneYearAgo = toISODate(addMonths(new Date(), -12));
+  const enlistment = document.getElementById('enlistmentDate');
+  const a1c = document.getElementById('a1cDate');
+  const saved = readSavedDates(oneYearAgo);
+  enlistment.value = saved.enlistmentDate;
+  a1c.value = saved.a1cDate;
+
+  function saveAndCalculate() {
+    try {
+      localStorage.setItem(BTZ_DATES_KEY, JSON.stringify({
+        enlistmentDate: enlistment.value,
+        a1cDate: a1c.value
+      }));
+    } catch (e) {
+      // Persistence is optional; the calculator must still work.
+    }
+    calculate();
+  }
+
+  enlistment.addEventListener('change', saveAndCalculate);
+  a1c.addEventListener('change', saveAndCalculate);
 
   setupThemeToggle();
   calculate();
