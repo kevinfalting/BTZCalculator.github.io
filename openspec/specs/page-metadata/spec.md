@@ -20,11 +20,12 @@ The calculator and roster tools SHALL work when `index.html` is opened directly 
 - THEN the calculator and roster tools are available even if the footer timestamp request fails
 
 ### Adapt layout to screen size
-The page SHALL use a centered content column capped at 820px, show the calculator input and result cards side by side at viewport widths of at least 640px, and stack them at narrower widths. Bulk controls and footer content SHALL wrap or stack for narrow screens, and wide result tables SHALL allow horizontal scrolling.
+The page SHALL use a centered content column capped at 820px, show the calculator input and result cards side by side at viewport widths of at least 640px, and stack them at narrower widths. Bulk controls and footer content SHALL wrap or stack for narrow screens, and wide result tables SHALL allow horizontal scrolling. Date inputs SHALL fit within the form card’s content width, with equal left and right insets, and retain native date selection.
 
 #### Scenario: Narrow viewport
 - WHEN the viewport is narrower than 640px
 - THEN calculator panels and footer columns stack for readability
+- AND both date inputs fit between the form card’s padded content edges without horizontal overflow
 
 #### Scenario: Wide roster output
 - WHEN a results table is wider than its available area
